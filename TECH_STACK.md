@@ -1,0 +1,11 @@
+# Технический стек
+
+| Уровень | Технологии |
+|---|---|
+| Интерфейс | HTML, CSS, JavaScript |
+| Сервер | Python 3.12, FastAPI, Uvicorn |
+| Хранение | SQLite и локальная файловая система |
+| Подготовка документов | PyMuPDF и Pillow |
+| OCR | PaddleOCR PP-OCRv5 на CPU |
+| Извлечение полей | Локальная Qwen 3.5 4B через LM Studio, HTTPX и схема Pydantic |
+| Тесты | pytest и FastAPI TestClient |
