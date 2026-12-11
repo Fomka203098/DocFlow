@@ -1,0 +1,9 @@
+.venv/
+data/
+__pycache__/
+.pytest_cache/
+*.log
+tools/paddleocr-env/
+tools/paddleocr-models/.cache/
+tools/assets/*.zip
+
