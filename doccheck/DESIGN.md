@@ -1,12 +1,7 @@
 # DocFlow
 
-DocFlow is a desktop-first workspace for checking applications. Keep upload, history and rules in the top navigation. On the report screen put the findings and download actions next to the original document.
+Desktop document review. Keep the product mark, three destinations, connection state and help together in the top navigation. A file can be picked or dropped anywhere on the opening desk. Its controls replace the introduction on selection. Show a recovery action beside an unavailable model. Keep the OCR details and GitHub link available on every page.
 
-White and cool gray surfaces with graphite text keep the work area clear. The introduction has a pale blue background that separates it from the workspace. Cobalt identifies primary actions, focus and the logo. Green, yellow and red distinguish extracted fields, manual review and errors. Status labels accompany color. The logo pairs two overlapping page outlines with a check mark.
+Use warm stationery tones, ivory sheets over a neutral desk and vermilion ink for the logo, active navigation, focus and small orientation marks. Set headings and document excerpts in Literata and UI text in Manrope. Both fonts are served locally with Latin and Cyrillic. The contract still life is decorative and never used as a report preview.
 
-Use Rubik for the interface, self-hosted with Latin and Cyrillic, and a serif for extracted document text. Use consistent button heights and group actions by task. Keep form errors next to the relevant input and preserve keyboard focus during polling.
-
-The opening demonstration animates two passes over a photorealistic stack of four sample office forms, then stops. The transparent raster asset was created with the built-in ImageGen tool. The progress indicator moves only during an actual check. Report entry and button feedback are short. Respect the user's reduced-motion preference.
-
-References: [Linear navigation and density](https://linear.app/now/behind-the-latest-design-refresh), [Readwise Reader document and annotation layout](https://readwise.io/read), [Emil Kowalski's animation examples](https://animations.dev/).
-
+History uses an indexed folder with aligned columns and file format labels. Pair state colours with icons and words in the ledger and the report. Keep source material beside the findings, keep download actions together and require confirmation for deletion. Use short transitions for the document stack and respect reduced motion.

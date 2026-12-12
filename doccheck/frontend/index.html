@@ -1,99 +1,123 @@
 <!doctype html>
-<html lang="ru" data-type="software">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ee">
   <title>DocFlow · Проверка документов</title>
-  <link rel="icon" href="/docflow-logo.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=8">
-  <script src="/app.js?v=8" defer></script>
+  <link rel="icon" href="/docflow-logo.svg?v=4" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=12">
+  <script src="/app.js?v=12" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#new" aria-label="DocFlow — главная"><img class="brand-mark" src="/docflow-logo.svg?v=2" width="34" height="34" alt="">DocFlow</a>
-      <nav aria-label="Разделы">
-        <a class="nav-item active" data-page="new" href="#new" aria-current="page">Новая проверка</a>
-        <a class="nav-item" data-page="history" href="#history">История <span id="history-count" class="nav-count">0</span></a>
-        <a class="nav-item" data-page="rules" href="#rules">Правила</a>
-      </nav>
-      <div class="connection"><span id="connection-dot" class="dot"></span><span id="connection-label" role="status">Проверяем соединение</span><button id="refresh-status" class="icon-button refresh" type="button" aria-label="Проверить подключение" title="Проверить подключение">↻</button></div>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7.1M3 5.5V11h5.5M12 7v5l3 2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M7 4h10q3 0 3 3v10q0 3-3 3H7q-3 0-3-3V7q0-3 3-3ZM9 9h6v6H9zM8 2v2m8-2v2M8 20v2m8-2v2M2 8h2m-2 8h2M20 8h2m-2 8h2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M7 9h10M7 12h10M7 15h6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9.1 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4m0 4h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.3L21 21"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 13q.2 2 2 2h7q1.8 0 2-2l1-13M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><path d="M6 3.5h12q3 0 3 3v11q0 3-3 3H6q-3 0-3-3v-11q0-3 3-3ZM3 17l5.5-5 4 4 3.5-3 5 4.5M16 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM12 6.5V12l3.5 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.68 22.6c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.19 1.78 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2H5l-2 9zM3 19a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6l2-9.4H5"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="shell">
+      <a class="brand" href="#new" aria-label="DocFlow, главная"><img alt="" src="/docflow-logo.svg?v=4" width="36" height="36">DocFlow</a>
+    <nav aria-label="Разделы">
+      <a class="nav-item active" data-page="new" href="#new" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Новая проверка</a>
+      <a class="nav-item" data-page="history" href="#history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>История <span id="history-count">0</span></a>
+      <a class="nav-item" data-page="rules" href="#rules"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Правила</a>
+    </nav>
+      <div class="utilities">
+        <div class="model">
+          <div class="status"><span id="connection-dot" class="dot"></span><strong>Qwen</strong><span id="connection-label" role="status">Подключение…</span></div>
+        <button id="refresh-status" class="icon-button" type="button" aria-label="Проверить подключение" title="Проверить подключение"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+        <details class="guide">
+          <summary class="icon-button" aria-label="Как это работает" title="Как это работает"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></summary>
+          <div class="guide-body">
+            <h2>Как проходит проверка</h2>
+            <ol>
+              <li>Определяем тип документа</li>
+              <li>Находим нужные поля</li>
+              <li>Проверяем даты</li>
+              <li>Показываем цитаты из оригинала</li>
+            </ol>
+            <button class="text-button" data-page="rules">Планы проверки <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
-  <main class="workspace" id="main-content">
+  <main class="workspace shell" id="main-content">
     <section id="page-new" class="page" aria-labelledby="new-title">
-      <div class="hero">
-        <div class="hero-copy">
-          <h1 id="new-title" tabindex="-1">Проверка документов</h1>
-          <p>Загрузите заявление, договор, счёт или другой документ. Qwen определит его вид и подберёт план проверки.</p>
-          <button class="button hero-button choose-file">Выбрать документ <span aria-hidden="true">↗</span></button>
+      <div class="dropzone" id="dropzone">
+        <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
+        <div class="desk-art" aria-hidden="true">
+          <img src="/contract.png" width="1536" height="1024" alt="" fetchpriority="high">
         </div>
-        <div class="scan-demo" aria-hidden="true">
-          <div class="scan-frame">
-            <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-            <img class="document-stack" src="/document-stack.png" width="1280" height="1280" alt="" fetchpriority="high">
-            <div class="scan-beam"></div>
-            <div class="scan-result"><span class="scan-tick"></span> Поля проверены</div>
-          </div>
+        <h1 id="new-title" tabindex="-1">Проверка документов<span aria-hidden="true">.</span></h1>
+        <div class="prompt">
+          <p>Загрузите договор, счёт или заявление. Qwen определит тип документа, проверит поля и даты, покажет цитаты из оригинала.</p>
         </div>
+        <button type="button" class="button primary choose-file"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg>Выбрать файл</button>
+        <span class="drag-hint">или перетащите его сюда</span>
+        <p class="formats">PDF до 3 страниц <span>·</span> JPG, JPEG, PNG, WEBP <span>·</span> до 15 МБ</p>
+        <div id="selected-file" class="selected-file hidden">
+          <span class="selected-icon" aria-hidden="true"></span>
+          <div><strong id="selected-name"></strong><small id="selected-size"></small></div>
+          <button id="remove-file" class="icon-button" type="button" aria-label="Убрать выбранный файл" title="Убрать выбранный файл"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="actions">
+          <button type="button" class="text-button choose-file">Заменить файл</button>
+          <button id="check-button" class="button primary" disabled><span id="check-label">Проверить документ</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <p id="action-status" aria-live="polite">Выберите файл для начала</p>
+        <p id="file-error" class="form-error hidden" role="alert"></p>
       </div>
-
-      <div id="offline-banner" class="banner error hidden" role="status"><strong>Нет связи с Qwen.</strong> Запустите LM Studio и включите локальный сервер. <button id="reconnect" class="text-button">Проверить снова</button></div>
-
-      <div class="upload-layout">
-        <section class="card upload-card" aria-labelledby="upload-title">
-          <div class="panel-header"><h2 id="upload-title">Документ для проверки</h2><span>Один файл · до 15 МБ</span></div>
-          <div class="dropzone" id="dropzone">
-            <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Выберите документ" hidden>
-            <span class="upload-symbol" aria-hidden="true"></span>
-            <div><button type="button" class="text-button choose-file">Выберите файл</button> или перетащите его сюда.<p>JPG, JPEG, PNG, WEBP или PDF до трёх страниц.</p></div>
-          </div>
-          <div id="selected-file" class="selected-file hidden">
-            <span class="file-icon selected-icon" aria-hidden="true"></span>
-            <div><strong id="selected-name"></strong><small id="selected-size"></small></div>
-            <button id="remove-file" class="icon-button" type="button" aria-label="Убрать выбранный файл" title="Убрать выбранный файл">×</button>
-          </div>
-          <p id="file-error" class="form-error hidden" role="alert"></p>
-          <div class="upload-footer"><p id="action-status" aria-live="polite">Выберите файл для начала</p><button id="check-button" class="button primary" disabled><span id="check-label">Проверить документ</span><span aria-hidden="true">→</span></button></div>
-        </section>
-
-        <section class="checklist-card" aria-labelledby="checks-title">
-          <h2 id="checks-title">Как проходит проверка</h2>
-          <ul class="checklist"><li>Определение вида</li><li>Проверка полей</li><li>Проверка дат</li><li>Цитаты из оригинала</li></ul>
-          <div class="ocr-config">
-            <p><strong>OCR для фото и сканов</strong><br><span id="ocr-label">Проверяем настройку OCR…</span></p>
-            <dl id="ocr-models" class="hidden">
-              <div><dt>Поиск строк</dt><dd id="ocr-detector"></dd></div>
-              <div><dt>Чтение текста</dt><dd id="ocr-recognizer"></dd></div>
-            </dl>
-          </div>
-          <button class="text-button" data-page="rules">Планы проверки <span aria-hidden="true">→</span></button>
-        </section>
+      <div id="offline-banner" class="banner hidden" role="status">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>Qwen не подключена.</strong> Запустите сервер в LM Studio, чтобы начать проверку.</p>
+        <button id="reconnect" class="text-button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Проверить снова</button>
       </div>
-
       <section class="recent-section" aria-labelledby="recent-title">
-        <div class="panel-header"><h2 id="recent-title">Последние проверки <span id="recent-count" class="count">0</span></h2><button class="text-button" data-page="history">Вся история <span aria-hidden="true">→</span></button></div>
-        <div id="recent-list"></div>
+        <div class="panel-header">
+          <h2 id="recent-title"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg>Последние проверки <span id="recent-count" class="count">0</span></h2>
+          <button class="text-button" data-page="history">Вся история <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div id="recent-list" class="card"></div>
       </section>
     </section>
-
     <section id="page-history" class="page hidden" aria-labelledby="history-title">
       <div class="page-heading">
         <div><h1 id="history-title" tabindex="-1">История проверок</h1><p>Здесь хранятся оригиналы и отчёты по загруженным документам.</p></div>
-        <button class="button primary" data-page="new">Новая проверка <span aria-hidden="true">+</span></button>
+        <button class="button primary" data-page="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Новая проверка</button>
       </div>
-      <div class="card history-panel">
-        <label class="search-label">Поиск по имени файла<input id="search" type="search" placeholder="Введите название документа" autocomplete="off"></label>
-        <div id="history-list"></div>
+      <div class="history-panel">
+        <label class="search-label"><span class="sr-only">Поиск по имени файла</span><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Поиск по имени файла" autocomplete="off"></label>
+        <div id="history-list" class="card"></div>
       </div>
     </section>
 
     <section id="page-rules" class="page hidden" aria-labelledby="rules-title">
       <div class="page-heading">
         <div><h1 id="rules-title" tabindex="-1">Правила проверки</h1><p>Qwen определяет вид документа по содержанию. От него зависит список полей в отчёте.</p></div>
-        <button class="button primary" data-page="new">Новая проверка <span aria-hidden="true">→</span></button>
+        <button class="button primary" data-page="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Новая проверка</button>
       </div>
       <div class="rules-layout">
         <section class="card rules-card">
@@ -101,9 +125,9 @@
           <dl class="rule-list" id="document-plans"></dl>
           <p class="section-note">Если вид не определён, применяется общий план.</p>
         </section>
-        <section class="rules-guide">
+        <section class="rules-guide card">
           <h2>Как читать отчёт</h2>
-          <dl class="legend"><div><dt class="badge ok">Найдено</dt><dd>Модель извлекла значение. Сверьте его с оригиналом.</dd></div><div><dt class="badge review">Проверить</dt><dd>Поле отсутствует, не читается или требует проверки человеком.</dd></div><div><dt class="badge issue">Ошибка даты</dt><dd>Извлечённой даты нет в календаре.</dd></div></dl>
+          <dl class="legend"><div><dt class="badge ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Найдено</dt><dd>Модель извлекла значение. Сверьте его с оригиналом.</dd></div><div><dt class="badge review"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Проверить</dt><dd>Поле отсутствует, не читается или требует проверки человеком.</dd></div><div><dt class="badge issue"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Ошибка даты</dt><dd>Извлечённой даты нет в календаре.</dd></div></dl>
           <p>Отчёт включает возможные противоречия внутри текста. Для планов с подписью Qwen ищет росчерк по изображению. Сверьте выводы с оригиналом.</p>
         </section>
       </div>
@@ -111,17 +135,17 @@
         <h2 id="project-title">О проекте DocFlow</h2>
         <p>DocFlow — учебный проект по проверке документов. Цель команды — извлекать нужные поля и показывать человеку результат проверки вместе с фрагментами исходного документа.</p>
         <div class="project-links">
-          <a class="text-button" href="https://github.com/Fomka203098/DocFlow" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub ↗</a>
-          <a class="text-button" href="https://github.com/Fomka203098/DocFlow/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Архитектура ↗</a>
+          <a class="text-button" href="https://github.com/Fomka203098/DocFlow" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a class="text-button" href="https://github.com/Fomka203098/DocFlow/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Архитектура <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
         </div>
       </section>
     </section>
 
     <section id="page-detail" class="page hidden" aria-labelledby="document-name">
-      <button class="text-button back-button" id="back-button">← К истории проверок</button>
+      <button class="text-button back-button" id="back-button"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>К истории проверок</button>
       <div class="page-heading detail-title">
         <div><h1 id="document-name" tabindex="-1"></h1><p id="document-meta"></p></div>
-        <div class="detail-actions"><button id="retry-button" class="button secondary">Повторить проверку</button><button id="delete-button" class="button danger-quiet">Удалить</button></div>
+        <div class="detail-actions"><button id="retry-button" class="button secondary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Повторить проверку</button><button id="delete-button" class="button danger-quiet"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Удалить</button></div>
       </div>
       <div id="processing" class="card processing hidden" role="status">
         <span class="scan-progress" aria-hidden="true"></span><div><strong id="processing-phase"></strong><p>Можно перейти в историю и вернуться к результату позже.</p></div>
@@ -129,15 +153,24 @@
       <div id="detail-error" class="banner error hidden" role="alert"></div>
       <div class="detail-layout">
         <section class="report-column" aria-label="Отчёт"><div id="report"></div></section>
-        <section class="card preview-card" aria-labelledby="preview-title"><div class="panel-header"><h2 id="preview-title">Оригинал</h2><a id="original-link" class="text-button" target="_blank" rel="noopener">Открыть файл <span aria-hidden="true">↗</span></a></div><div id="preview"></div></section>
+        <section class="card preview-card" aria-labelledby="preview-title"><div class="panel-header"><h2 id="preview-title">Оригинал</h2><a id="original-link" class="text-button" target="_blank" rel="noopener">Открыть файл <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div><div id="preview"></div></section>
       </div>
     </section>
 
-    <footer class="page-footer"><a href="https://github.com/Fomka203098/DocFlow" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+    <footer class="system">
+      <details class="ocr">
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg><span><strong>Распознавание</strong><span id="ocr-label">Проверяем OCR…</span></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <dl id="ocr-models" class="hidden">
+          <div><dt>Языки</dt><dd id="ocr-languages"></dd></div>
+          <div><dt>Поиск строк</dt><dd id="ocr-detector"></dd></div>
+          <div><dt>Чтение текста</dt><dd id="ocr-recognizer"></dd></div>
+        </dl>
+      </details>
+      <a class="github" href="https://github.com/Fomka203098/DocFlow" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    </footer>
   </main>
 
   <div id="toast" class="toast hidden" role="status"></div>
   <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Удалить документ?</h2><p>Файл и его отчёт будут удалены из истории.</p><div class="dialog-actions"><button class="button secondary" id="cancel-delete" autofocus>Отмена</button><button class="button danger" id="confirm-delete">Удалить документ</button></div></dialog>
 </body>
 </html>
-

@@ -81,6 +81,25 @@ document.querySelectorAll('button[data-page]').forEach(button => {
 });
 window.addEventListener('hashchange', () => route(true));
 
+const disclosures = document.querySelectorAll('.guide, .ocr');
+function closeDisclosures() {
+  for (const panel of disclosures) panel.open = false;
+}
+document.addEventListener('click', event => {
+  for (const panel of disclosures) {
+    if (!panel.contains(event.target) || event.target.closest('button[data-page]')) panel.open = false;
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  for (const panel of disclosures) {
+    if (!panel.open) continue;
+    panel.open = false;
+    panel.querySelector('summary').focus();
+  }
+});
+window.addEventListener('hashchange', closeDisclosures);
+
 function setFileError(message = '') {
   $('file-error').textContent = message;
   $('file-error').classList.toggle('hidden', !message);
@@ -187,12 +206,16 @@ async function refreshStatus() {
   try {
     const status = await api('/status');
     connection = status.online;
-    label = connection ? 'Qwen подключена' : status.message;
+    label = connection ? 'Подключена' : status.message;
+    if (!connection && label === 'Запустите сервер в LM Studio') label = 'Не в сети';
     const ocr = status.ocr;
     let ocrLabel = 'OCR не настроен';
     if (ocr?.configured) {
       const languages = ocr.languages.map(lang => ({ rus: 'русский', eng: 'английский' })[lang] || lang);
-      ocrLabel = [ocr.engine, ocr.detector ? ocr.device : ocr.pack, languages.join(', ')].filter(Boolean).join(' · ');
+      const languageLabel = languages.join(', ');
+      if ($('ocr-languages').textContent !== languageLabel) $('ocr-languages').textContent = languageLabel;
+      const summary = ocr.detector ? [ocr.engine, ocr.device] : [ocr.engine, ocr.pack, languageLabel];
+      ocrLabel = summary.filter(Boolean).join(' · ');
     }
     if ($('ocr-label').textContent !== ocrLabel) $('ocr-label').textContent = ocrLabel;
     $('ocr-models').classList.toggle('hidden', !ocr?.configured || !ocr.detector);
@@ -226,18 +249,29 @@ async function refreshStatus() {
 $('refresh-status').addEventListener('click', refreshStatus);
 $('reconnect').addEventListener('click', refreshStatus);
 
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
 function listHTML(items, hasQuery) {
   if (!items.length) {
     if (hasQuery) return '<div class="empty-state"><strong>Ничего не найдено</strong><p>Попробуйте другое название файла.</p><button class="text-button clear-search">Очистить поиск</button></div>';
     return '<div class="empty-state"><strong>Пока нет проверок</strong><p>Загрузите документ, чтобы его результат появился здесь.</p></div>';
   }
 
-  return '<div class="doc-list">' + items.map(item => `
+  return `<div class="doc-list">
+    <div class="list-head" aria-hidden="true">
+      <span>Документ</span><span>Дата проверки</span><span>Размер</span><span>Время</span><span>Статус</span>
+    </div>` + items.map(item => `
     <a class="doc-row" href="#document/${encodeURIComponent(item.id)}">
-      <span class="file-icon" aria-hidden="true">${escapeHtml(item.extension.slice(1).toUpperCase())}</span>
-      <span class="doc-row-text"><strong>${escapeHtml(item.name)}</strong>
-      <small>${formatDate(item.created)} · ${formatSize(item.size)}${item.seconds ? ' · ' + item.seconds + ' сек.' : ''}</small></span>
-      <span class="badge ${stateClasses[item.status]}">${stateLabels[item.status]}</span><span class="row-arrow" aria-hidden="true">↗</span>
+      <span class="file-icon ${item.extension === '.pdf' ? 'pdf' : ''}" aria-hidden="true">${icon(['.jpg', '.jpeg', '.png', '.webp'].includes(item.extension) ? 'photo' : 'file')}<span>${escapeHtml(item.extension.slice(1).toUpperCase())}</span></span>
+      <span class="doc-row-text"><strong title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</strong>
+        <small>${escapeHtml(item.extension.slice(1).toUpperCase())}</small></span>
+      <span class="doc-date">${formatDate(item.created)}</span>
+      <span class="size">${formatSize(item.size)}</span>
+      <span class="duration">${item.seconds ? escapeHtml(item.seconds) + ' сек.' : '…'}</span>
+      <span class="badge ${stateClasses[item.status]}">${icon(item.status === 'done' ? 'check' : item.status === 'error' ? 'alert' : 'clock')}${stateLabels[item.status]}</span>
+      ${icon('external')}
     </a>
   `).join('') + '</div>';
 }
@@ -275,11 +309,12 @@ function reportHTML(item) {
     return `<div class="card empty-state"><strong>Отчёт пока недоступен</strong><p>${message}</p></div>`;
   }
 
+  const symbols = { ok: 'check', review: 'search', issue: 'alert' };
   const labels = { ok: 'Найдено', review: 'Проверить', issue: 'Ошибка даты' };
   const endpoint = '/api/documents/' + encodeURIComponent(item.id) + '/report';
   const checks = report.checks.map(check => `
     <div class="check">
-      <div class="check-heading"><h3>${escapeHtml(check.label)}</h3><span class="badge ${escapeHtml(check.status)}">${labels[check.status]}</span></div>
+      <div class="check-heading"><h3>${escapeHtml(check.label)}</h3><span class="badge ${escapeHtml(check.status)}">${icon(symbols[check.status] || 'help')}${labels[check.status]}</span></div>
       <p class="check-value">${escapeHtml(check.value || 'Не найдено')}</p>
       <p class="check-message">${escapeHtml(check.message)}</p>
       ${check.evidence ? '<blockquote>«' + escapeHtml(check.evidence) + '»</blockquote>' : ''}
@@ -289,11 +324,11 @@ function reportHTML(item) {
   return `
     <div class="report-ready">
       <section class="card report-card">
-        <div class="report-heading"><h2>Результат проверки</h2><span class="badge review">Сверьте с оригиналом</span></div>
+        <div class="report-heading"><h2>Результат проверки</h2><span class="badge review">${icon('search')}Сверьте с оригиналом</span></div>
         <p class="report-subtitle">${escapeHtml(report.model)} · ${escapeHtml(item.seconds)} сек.</p>
         ${report.document_type_label ? '<p class="report-subtitle"><strong>Вид документа</strong> · ' + escapeHtml(report.document_type === 'other' ? 'Прочее или не определён' : report.document_type_label) + '</p>' : ''}
         ${report.ocr ? '<p class="report-subtitle ocr-config"><strong>OCR этого отчёта</strong><br>' + escapeHtml(report.ocr) + '</p>' : ''}
-        <div class="download-row"><a class="text-button" href="${endpoint}" download>Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>Скачать JSON</a></div>
+        <div class="download-row"><a class="text-button" href="${endpoint}" download>${icon('download')}Скачать отчёт · TXT</a><a class="text-button" href="${endpoint}?format=json" download>${icon('download')}Скачать JSON</a></div>
         <div class="score-row"><div><strong>${escapeHtml(report.summary.ok)}</strong>полей найдено</div><div><strong class="amber">${escapeHtml(report.summary.review)}</strong>проверить вручную</div><div><strong class="red">${escapeHtml(report.summary.issue)}</strong>ошибок даты</div></div>
         ${report.document_type_label ? '<h2 class="report-plan">План проверки</h2>' : ''}
         ${checks}
