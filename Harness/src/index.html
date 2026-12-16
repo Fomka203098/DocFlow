@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Fomka Harness</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="../node_modules/lucide/dist/umd/lucide.min.js"></script>
+    <script defer src="../node_modules/marked/marked.min.js"></script>
+    <script defer src="../node_modules/dompurify/dist/purify.min.js"></script>
+    <script defer src="ui.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <img src="icon.svg" width="25" alt="" />Fomka Harness<button data-act="collapse" title="Скрыть панель">
+          <i data-lucide="panel-left"></i>
+        </button>
+      </div>
+      <div class="actions">
+        <button data-act="new"><i data-lucide="square-pen"></i>Новый чат<kbd>Ctrl N</kbd></button>
+        <button data-act="search"><i data-lucide="search"></i>Найти чат<kbd>Ctrl K</kbd></button>
+      </div>
+      <nav>
+        <div class="heading">
+          Проекты<button data-act="project" title="Создать проект"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="projects"></div>
+        <div class="heading">Недавние чаты</div>
+        <div id="recent"></div>
+      </nav>
+      <div class="bottom">
+        <button data-act="import" title="Импорт в текущий проект">
+          <i data-lucide="import"></i>Импорт из ChatGPT
+        </button>
+        <button id="account" data-act="settings"></button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button data-act="collapse" title="Показать панель"><i data-lucide="panel-left"></i></button>
+        <div id="crumb"></div>
+        <button data-act="context" id="context" title="Контекст сессии"></button>
+        <button data-act="newHere" title="Новый чат здесь"><i data-lucide="square-pen"></i></button>
+        <button data-act="settings" title="Подключения"><i data-lucide="sliders-horizontal"></i></button>
+      </header>
+      <div id="feed"><section id="messages"></section></div>
+      <section id="entry">
+        <div id="mark" aria-label="Fomka Harness"></div>
+        <div id="composer">
+          <input type="file" id="picker" hidden multiple />
+          <div id="attachments"></div>
+          <textarea
+            id="prompt"
+            rows="2"
+            placeholder="Сообщение агенту…"
+            aria-label="Сообщение агенту"
+          ></textarea>
+          <div class="toolbar">
+            <button data-act="tools" title="Действия"><i data-lucide="plus"></i></button>
+            <button data-act="models" id="model"></button>
+            <button data-act="rights" id="rights"></button>
+            <button data-act="helper" id="helper" title="Агенты"></button>
+            <button id="send" data-act="send" title="Отправить"></button>
+          </div>
+        </div>
+        <footer>
+          <button data-act="chooseProject" id="location"></button>
+          <span class="slash">/</span
+          ><button data-act="folder" title="Открыть папку"><i data-lucide="monitor"></i>Локально</button>
+          <div id="speed" aria-live="polite"></div>
+          <button data-act="memory" id="memory"></button>
+        </footer>
+      </section>
+    </main>
+    <div id="panel" hidden>
+      <div class="panelHead">
+        <span class="panelTab"><i data-lucide="gauge"></i>Контекст</span>
+        <button data-act="context" title="Закрыть панель"><i data-lucide="x"></i></button>
+      </div>
+      <div id="panelBody"></div>
+    </div>
+    <div id="menu" hidden></div>
+    <dialog>
+      <div class="dialogHead">
+        <strong id="heading"></strong
+        ><button data-act="close" title="Закрыть"><i data-lucide="x"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" hidden></div>
+  </body>
+</html>
