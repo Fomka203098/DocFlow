@@ -1,4 +1,4 @@
-const { app, dialog } = require('electron')
+const { app, dialog, shell } = require('electron')
 const fs = require('node:fs'),
   path = require('node:path'),
   assert = require('node:assert/strict')
@@ -21,6 +21,8 @@ dialog.showMessageBox = async (_win, options) => ({
 })
 let exportTarget
 dialog.showSaveDialog = async () => ({ canceled: false, filePath: exportTarget })
+const openedLinks = []
+shell.openExternal = async (url) => openedLinks.push(url)
 let stopReachedProvider = false,
   streamReply,
   finishReply
@@ -54,7 +56,13 @@ global.fetch = async (url, params) => {
         start(controller) {
           controller.enqueue(frame({ reasoning_content: 'Мысль для проверки' }))
           if (input === 'Привет' || input === 'Основная задача') {
-            streamReply = () => controller.enqueue(frame({ content: '**Проверка** прошла успешно.' }))
+            streamReply = () =>
+              controller.enqueue(
+                frame({
+                  content:
+                    '**Проверка** прошла успешно. [Настройки GitHub](https://github.com/settings/personal-access-tokens) [Открыть файл](file:///tmp/test)',
+                })
+              )
             finishReply = () => {
               controller.enqueue(frame({}, 'stop'))
               controller.enqueue(
@@ -230,6 +238,11 @@ app.on('browser-window-created', (_, win) => {
       )
       finishReply()
       await wait("document.querySelector('.msg.assistant strong')?.textContent==='Проверка'")
+      await click('.msg.assistant a[href]')
+      assert.deepEqual(openedLinks, ['https://github.com/settings/personal-access-tokens'])
+      assert.equal(await js("document.querySelectorAll('.msg.assistant a[href]').length"), 1)
+      await assert.rejects(js("harness.call('openWebLink', {url:'file:///tmp/test'})"), /HTTP и HTTPS/)
+      assert.equal(openedLinks.length, 1)
       await wait("document.querySelector('#messages').innerText.includes('Результат проверки агента')")
       await click('#helper')
       await click('[data-act=setHelper][data-id=""]')

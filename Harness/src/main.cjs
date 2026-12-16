@@ -386,6 +386,13 @@ async function run(id, text, files) {
 
 async function handle(action, p = {}) {
   const { id } = p
+  if (action === 'openWebLink') {
+    const url = typeof p.url === 'string' ? URL.parse(p.url) : null
+    if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password)
+      throw Error('Разрешены только веб-ссылки HTTP и HTTPS без учётных данных.')
+    await shell.openExternal(url.href)
+    return
+  }
   if (action === 'state') return state()
   if (action === 'messages') return library.messages(id)
   if (action === 'stats') {

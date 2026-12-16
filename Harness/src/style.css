@@ -426,6 +426,10 @@ section {
 .msg p {
   margin: 9px 0;
 }
+.msg.assistant a[href] {
+  color: #a7c7ff;
+  text-decoration: underline;
+}
 .msg pre {
   background: #111;
   border: 1px solid var(--edge);

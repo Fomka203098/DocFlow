@@ -656,6 +656,7 @@ function markdown(text) {
   return DOMPurify.sanitize(marked.parse(text, { breaks: true }), {
     ALLOWED_TAGS: [
       'p',
+      'a',
       'strong',
       'em',
       'blockquote',
@@ -678,9 +679,17 @@ function markdown(text) {
       'td',
       'tr',
     ],
-    ALLOWED_ATTR: [],
+    ALLOWED_ATTR: ['href'],
+    ALLOWED_URI_REGEXP: /^https?:\/\//i,
+    ALLOW_DATA_ATTR: false,
   })
 }
+$('#messages').addEventListener('click', (e) => {
+  const link = e.target.closest('.msg.assistant a[href]')
+  if (!link) return
+  e.preventDefault()
+  call('openWebLink', { url: link.getAttribute('href') }).catch((error) => notice(error.message))
+})
 const liveEvents = new Map()
 const panels = new Map()
 let messagesRevision = 0,
